@@ -1,7 +1,7 @@
 # depot
 Simple and secure file storage service
 
-Depot is a multi-tenant file storage service built with Java 25 and Spring Boot 4.1 that provides secure, role-based file management through a RESTful API. The application features JWT authentication with realm-based access control, supporting READ, WRITE, and DELETE permissions for organized file operations. Built with Spring Security for authentication, BCrypt password hashing for secure credential storage, and comprehensive audit logging, Depot ensures secure multi-tenant isolation with tenant/realm directory structures. Optional per-tenant soft-delete and write-time backup keep prior versions recoverable. The service ships with a React frontend for browsing, OpenAPI/Swagger documentation, QR codes that contain a direct login URL into the frontend, and can be deployed as a standalone JAR, a GraalVM native image, or via Docker with optional Docker Compose orchestration.
+Depot is a multi-tenant file storage service built with Java 25 and Spring Boot 4.2 that provides secure, role-based file management through a RESTful API. The application features JWT authentication with realm-based access control, supporting READ, WRITE, and DELETE permissions for organized file operations. Built with Spring Security for authentication, BCrypt password hashing for secure credential storage, and comprehensive audit logging, Depot ensures secure multi-tenant isolation with tenant/realm directory structures. Optional per-tenant soft-delete and write-time backup keep prior versions recoverable. The service ships with a React frontend for browsing, OpenAPI/Swagger documentation, QR codes that contain a direct login URL into the frontend, and can be deployed as a standalone JAR, a GraalVM native image, or via Docker with optional Docker Compose orchestration.
 
 ## run local
 
@@ -96,6 +96,7 @@ Or use `getToken.sh`, which prompts for the tenant password:
 $ ./getToken.sh --link                  # http://localhost:8080/#token=...
 $ ./getToken.sh --link /browse/reports  # http://localhost:8080/browse/reports#token=...
 $ ./getToken.sh --qr > qr.png           # QR code for <depot.host>/#token=...
+$ ./getToken.sh --qr-term               # QR code printed in the terminal (needs qrencode)
 $ HOST=depot.example.com REALM=exam MODE=rw ./getToken.sh --link
 ```
 

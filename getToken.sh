@@ -8,6 +8,8 @@
 #   ./getToken.sh --link           Print a browse URL with #token=... at /
 #   ./getToken.sh --link /path     Print a browse URL with #token=... at /path
 #   ./getToken.sh --qr > qr.png    Write a QR code PNG (encodes the browse URL) to stdout
+#   ./getToken.sh --qr-term [/path] Print the browse URL as a QR code in the terminal
+#                                  (requires qrencode, e.g. brew install qrencode)
 #
 # Override defaults with env vars:
 #   HOST, TENANT, REALM, SUBJECT, MODE, EXPIRATION_DATE
@@ -28,6 +30,7 @@ EXPIRATION_DATE="${EXPIRATION_DATE:-$(date -v+30d +%Y-%m-%d 2>/dev/null || date 
 link_mode=false
 link_path="/"
 qr_mode=false
+qr_term_mode=false
 
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -43,8 +46,16 @@ while [ $# -gt 0 ]; do
             qr_mode=true
             shift
             ;;
+        --qr-term)
+            qr_term_mode=true
+            shift
+            if [ $# -gt 0 ] && [ "${1#-}" = "$1" ]; then
+                link_path="$1"
+                shift
+            fi
+            ;;
         -h|--help)
-            sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
+            sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'
             exit 0
             ;;
         *)
@@ -54,9 +65,18 @@ while [ $# -gt 0 ]; do
     esac
 done
 
-if [ "$qr_mode" = true ] && [ "$link_mode" = true ]; then
-    printf '--qr and --link are mutually exclusive\n' >&2
+modes=0
+for m in "$qr_mode" "$link_mode" "$qr_term_mode"; do
+    [ "$m" = true ] && modes=$((modes + 1))
+done
+if [ "$modes" -gt 1 ]; then
+    printf '%s\n' '--qr, --qr-term and --link are mutually exclusive' >&2
     exit 2
+fi
+
+if [ "$qr_term_mode" = true ] && ! command -v qrencode >/dev/null 2>&1; then
+    printf '%s\n' '--qr-term requires qrencode (e.g. brew install qrencode / apt install qrencode)' >&2
+    exit 1
 fi
 
 case "$link_path" in
@@ -114,6 +134,10 @@ fi
 
 if [ "$link_mode" = true ]; then
     printf '%s%s#token=%s\n' "$HOST" "$link_path" "$token"
+elif [ "$qr_term_mode" = true ]; then
+    url=$(printf '%s%s#token=%s' "$HOST" "$link_path" "$token")
+    qrencode -t ANSIUTF8 -l L -m 2 "$url"
+    printf '%s\n' "$url"
 else
     printf '%s\n' "$token"
 fi
