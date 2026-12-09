@@ -3,7 +3,10 @@ package ch.unibas.medizin.depot.security;
 import ch.unibas.medizin.depot.config.DepotProperties;
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
+import com.auth0.jwt.exceptions.JWTDecodeException;
 import com.auth0.jwt.exceptions.JWTVerificationException;
+import com.auth0.jwt.exceptions.SignatureVerificationException;
+import com.auth0.jwt.exceptions.TokenExpiredException;
 import com.auth0.jwt.interfaces.DecodedJWT;
 import com.auth0.jwt.interfaces.JWTVerifier;
 import jakarta.servlet.FilterChain;
@@ -14,6 +17,7 @@ import org.jspecify.annotations.NullMarked;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -42,9 +46,13 @@ public class JWTAuthorizationFilter extends OncePerRequestFilter {
 
     private final JWTVerifier verifier;
 
+    @Autowired
     public JWTAuthorizationFilter(final DepotProperties depotProperties) {
-        final var algorithm = Algorithm.HMAC256(depotProperties.getJwtSecret());
-        this.verifier = JWT.require(algorithm).withIssuer("depot").build();
+        this(JWT.require(Algorithm.HMAC256(depotProperties.getJwtSecret())).withIssuer("depot").build());
+    }
+
+    JWTAuthorizationFilter(final JWTVerifier verifier) {
+        this.verifier = verifier;
     }
 
     @Override
@@ -58,8 +66,15 @@ public class JWTAuthorizationFilter extends OncePerRequestFilter {
         try {
             decodedJWT = validateToken(httpServletRequest);
         } catch (JWTVerificationException e) {
+            // Decoder exception messages can contain submitted token data.
+            final var reason = switch (e) {
+                case JWTDecodeException ignored -> "malformed_token";
+                case TokenExpiredException ignored -> "expired_token";
+                case SignatureVerificationException ignored -> "invalid_signature";
+                default -> "invalid_token";
+            };
             log.warn("Rejected JWT {} {} {} {}",
-                    kv("method", httpServletRequest.getMethod()), kv("uri", httpServletRequest.getRequestURI()), kv("client", httpServletRequest.getRemoteAddr()), kv("reason", e.getMessage()));
+                    kv("method", httpServletRequest.getMethod()), kv("uri", httpServletRequest.getRequestURI()), kv("client", httpServletRequest.getRemoteAddr()), kv("reason", reason));
             filterChain.doFilter(httpServletRequest, httpServletResponse);
             return;
         }
