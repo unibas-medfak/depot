@@ -57,8 +57,12 @@ public class RateLimitingFilter extends OncePerRequestFilter {
         log.warn("Rate limit exceeded {} {} {}", kv("method", request.getMethod()), kv("uri", request.getRequestURI()), kv("client", clientId));
         response.setStatus(HttpStatus.TOO_MANY_REQUESTS.value());
         response.setContentType(MediaType.APPLICATION_PROBLEM_JSON_VALUE);
+        // The correlation ID is validated by CorrelationIdFilter to need no JSON escaping
+        final var correlationId = CorrelationIdFilter.current();
         response.getWriter().write(
-                "{\"status\":429,\"title\":\"Too Many Requests\",\"detail\":\"Rate limit exceeded\"}"
+                "{\"status\":429,\"title\":\"Too Many Requests\",\"detail\":\"Rate limit exceeded\""
+                        + (correlationId == null ? "" : ",\"correlationId\":\"" + correlationId + "\"")
+                        + "}"
         );
     }
 

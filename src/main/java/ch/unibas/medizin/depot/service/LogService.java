@@ -35,7 +35,8 @@ public class LogService {
         for (var tenant : depotProperties.getTenants().keySet()) {
             var loggerContext = (LoggerContext) LoggerFactory.getILoggerFactory();
             var patternLayoutEncoder = new PatternLayoutEncoder();
-            patternLayoutEncoder.setPattern("%date %msg%n");
+            // The request's correlation ID (from CorrelationIdFilter) links an audit entry to the application log
+            patternLayoutEncoder.setPattern("%date %replace([%X{correlationId}] ){'^\\[\\] $', ''}%msg%n");
             patternLayoutEncoder.setContext(loggerContext);
             patternLayoutEncoder.start();
 
