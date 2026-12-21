@@ -49,6 +49,9 @@ All file operations require JWT authentication with role-based access control. M
 
 The `expirationDate` field on admin requests accepts either an ISO date (`yyyy-MM-dd`, interpreted as UTC start of day) or a full ISO date-time (e.g. `2025-12-31T23:59:59Z`, `2025-12-31T23:30:00+02:00`).
 
+### Correlation IDs
+Every response carries an `X-Correlation-ID` header. A client may send its own (1-64 characters of `A-Z a-z 0-9 . _ -`, e.g. a UUID); otherwise, or if it is malformed, the server generates a UUID. The ID is attached to every log line of the request (`[<id>]` in the console/file log, `correlationId` in the JSON log, and in the tenant's `depot-access.log`) and returned as `correlationId` in every `application/problem+json` error response, so `grep <id>` finds everything a request logged. Unexpected server errors answer `500` with that ID instead of internal details.
+
 ### Admin Endpoints (`/admin`, public)
 - `POST /admin/register` - Get JWT access token for a realm
 - `POST /admin/qr` - PNG QR code containing a direct frontend login URL (`<host>/#token=<jwt>`)

@@ -4,6 +4,8 @@ import ch.unibas.medizin.depot.exception.*;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.security.access.AccessDeniedException;
@@ -14,7 +16,9 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import static net.logstash.logback.argument.StructuredArguments.kv;
 
+// Consulted before GlobalExceptionHandler, whose catch-all would otherwise take these exceptions
 @RestControllerAdvice(annotations = RestController.class)
+@Order(Ordered.HIGHEST_PRECEDENCE)
 public record RestExceptionHandler() {
 
     private static final Logger log = LoggerFactory.getLogger(RestExceptionHandler.class);

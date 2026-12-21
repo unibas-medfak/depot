@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
-	<!-- Shows tenant/realm/subject (set by JWTAuthorizationFilter) on the console; omitted when not authenticated -->
-	<property name="LOG_CORRELATION_PATTERN" value="%replace([%X{tenant}/%X{realm}/%X{subject}] ){'^\[//\] $', ''}"/>
+	<!-- Shows the correlation ID (set by CorrelationIdFilter) and tenant/realm/subject (set by JWTAuthorizationFilter)
+	     in the console and file logs; each part is omitted when unset, e.g. outside a request or when not authenticated -->
+	<property name="LOG_CORRELATION_PATTERN" value="%replace([%X{correlationId}] ){'^\[\] $', ''}%replace([%X{tenant}/%X{realm}/%X{subject}] ){'^\[//\] $', ''}"/>
 	<include resource="org/springframework/boot/logging/logback/defaults.xml"/>
 	<include resource="org/springframework/boot/logging/logback/console-appender.xml"/>
 
